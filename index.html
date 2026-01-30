@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الدخول الآمن | Cyber Login</title>
+    <!-- استيراد خط القاهرة لمظهر عربي تقني -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-neon: #00f3ff; /* سيان نيون */
+            --secondary-neon: #bc13fe; /* بنفسجي نيون */
+            --bg-dark: #050510;
+            --glass-bg: rgba(10, 15, 30, 0.75);
+            --glass-border: rgba(0, 243, 255, 0.3);
+            --text-main: #ffffff;
+            --text-dim: #a0a0c0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-dark);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* خلفية الكانفاس للشبكة المتحركة */
+        #cyber-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* تأثير خطوط المسح */
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* حاوية تسجيل الدخول */
+        .login-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+            clip-path: polygon(
+                0 0, 
+                100% 0, 
+                100% calc(100% - 20px), 
+                calc(100% - 20px) 100%, 
+                0 100%
+            );
+            backdrop-filter: blur(5px);
+            animation: containerEntry 1s cubic-bezier(0.23, 1, 0.32, 1);
+            margin-bottom: 60px; /* مسافة للحقوق */
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            border-top: 2px solid var(--primary-neon);
+            border-right: 2px solid var(--primary-neon);
+        }
+
+        @keyframes containerEntry {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h2 {
+            color: var(--text-main);
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--primary-neon);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .login-header p {
+            color: var(--primary-neon);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+
+        /* حقول الإدخال */
+        .form-group {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #333;
+            border-right: 2px solid #555;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-neon);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .form-label {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            color: var(--text-dim);
+            pointer-events: none;
+            transition: 0.3s ease all;
+            background: transparent;
+        }
+
+        .form-input:focus ~ .form-label,
+        .form-input:not(:placeholder-shown) ~ .form-label {
+            top: -12px;
+            right: 10px;
+            font-size: 0.8rem;
+            color: var(--primary-neon);
+            background: var(--bg-dark);
+            padding: 0 5px;
+            border: 1px solid var(--primary-neon);
+            box-shadow: 0 0 5px var(--primary-neon);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            transition: 0.3s;
+        }
+
+        .form-input:focus ~ .input-icon {
+            color: var(--primary-neon);
+            filter: drop-shadow(0 0 5px var(--primary-neon));
+        }
+
+        /* خيارات */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+        }
+
+        .remember-me {
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .remember-me input {
+            accent-color: var(--primary-neon);
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            color: var(--secondary-neon);
+            text-decoration: none;
+            transition: 0.3s;
+            text-shadow: 0 0 5px rgba(188, 19, 254, 0.5);
+        }
+
+        .forgot-password:hover {
+            color: #d54aff;
+            text-shadow: 0 0 10px var(--secondary-neon);
+        }
+
+        /* الزر */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            color: var(--primary-neon);
+            border: 2px solid var(--primary-neon);
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .submit-btn:hover {
+            background: rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+            text-shadow: 0 0 8px var(--primary-neon);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-text { transition: opacity 0.3s; }
+        
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--primary-neon);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        .login-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .login-footer a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 700;
+            border-bottom: 1px solid var(--secondary-neon);
+            padding-bottom: 2px;
+        }
+        
+        /* تنسيق الحقوق الجديدة */
+        .copyright-footer {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            z-index: 10;
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+
+        .copyright-footer span {
+            color: var(--primary-neon);
+            text-shadow: 0 0 8px var(--primary-neon);
+            font-weight: bold;
+        }
+
+        /* تنبيهات السيبربانك */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid;
+            padding: 15px 25px;
+            z-index: 100;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            box-shadow: 0 0 15px rgba(0,0,0,0.8);
+        }
+        
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { border-color: var(--primary-neon); color: var(--primary-neon); box-shadow: 0 0 15px rgba(0, 243, 255, 0.3); }
+        .toast.error { border-color: #ff0055; color: #ff0055; box-shadow: 0 0 15px rgba(255, 0, 85, 0.3); }
+
+        @media (max-width: 480px) {
+            .login-container { padding: 30px 20px; margin: 15px; }
+            .login-header h2 { font-size: 1.6rem; }
+            .copyright-footer { font-size: 0.7rem; bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الكانفاس للخلفية المتحركة -->
+    <canvas id="cyber-canvas"></canvas>
+
+    <!-- التنبيهات -->
+    <div id="toast" class="toast">
+        <span id="toast-icon">>></span>
+        <span id="toast-message">SYSTEM READY...</span>
+    </div>
+
+    <main class="login-container">
+        <header class="login-header">
+            <h2 class="glitch">تسجيل الدخول</h2>
+            <p>// ACCESS TERMINAL V.2.0</p>
+        </header>
+
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <input type="email" id="email" class="form-input" placeholder=" " required autocomplete="off">
+                <label for="email" class="form-label">معرف المستخدم (البريد)</label>
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </div>
+
+            <div class="form-group">
+                <input type="password" id="password" class="form-input" placeholder=" " required>
+                <label for="password" class="form-label">رمز الوصول</label>
+                <button type="button" class="toggle-password" id="togglePassword" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); background:none; border:none; color:var(--text-dim); cursor:pointer;">
+                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+            </div>
+
+            <div class="form-options">
+                <label class="remember-me">
+                    <input type="checkbox" id="remember">
+                    <span>الحفاظ على الجلسة</span>
+                </label>
+                <a href="#" class="forgot-password">فقدان الرمز؟</a>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <span class="btn-text">دخول النظام</span>
+                <div class="loader"></div>
+            </button>
+        </form>
+
+        <footer class="login-footer">
+            <p>مستخدم جديد؟ <a href="#">إنشاء هوية رقمية</a></p>
+        </footer>
+    </main>
+
+    <!-- حقوق المبرمج -->
+    <div class="copyright-footer">
+        Programmed By: <span>Ali Adnan</span>
+    </div>
+
+    <script>
+        // --- 1. منطق خلفية الكانفاس (Cyber Network) ---
+        const canvas = document.getElementById('cyber-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.size = Math.random() * 2 + 1;
+                this.color = Math.random() > 0.5 ? '#00f3ff' : '#bc13fe';
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = (width * height) / 15000; 
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 243, 255, ${1 - distance / 150})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+
+
+        // --- 2. منطق النموذج ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const togglePasswordBtn = document.getElementById('togglePassword');
+            const eyeIcon = document.getElementById('eyeIcon');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const loader = submitBtn.querySelector('.loader');
+
+            togglePasswordBtn.addEventListener('click', () => {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                eyeIcon.setAttribute('stroke', type === 'text' ? '#00f3ff' : 'currentColor');
+            });
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = emailInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                if (!email || !password) {
+                    showToast('خطأ: حقول البيانات فارغة', 'error');
+                    return;
+                }
+
+                if (!email.includes('@')) {
+                    showToast('خطأ: تنسيق معرف المستخدم غير صالح', 'error');
+                    return;
+                }
+
+                startLoading();
+                showToast('جاري الاتصال بالخادم...', 'success');
+
+                setTimeout(() => {
+                    stopLoading();
+                    showToast('تم المصادقة بنجاح. مرحباً بك.', 'success');
+                }, 2500);
+            });
+
+            function startLoading() {
+                submitBtn.disabled = true;
+                btnText.style.opacity = '0';
+                loader.style.display = 'block';
+            }
+
+            function stopLoading() {
+                submitBtn.disabled = false;
+                btnText.style.opacity = '1';
+                loader.style.display = 'none';
+            }
+
+            function showToast(msg, type) {
+                const toast = document.getElementById('toast');
+                const toastMsg = document.getElementById('toast-message');
+                const toastIcon = document.getElementById('toast-icon');
+
+                toastMsg.textContent = msg;
+                toast.className = `toast show ${type}`;
+                
+                toastIcon.textContent = type === 'error' ? '!!' : '>>';
+
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
